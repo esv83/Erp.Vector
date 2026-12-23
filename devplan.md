@@ -285,6 +285,32 @@ et **c'est dit**.*
 | **Tests du transfert côté Orders** *[B6]* · **Relance des missions terminées non clôturées** *[B7]* | Orders | 13/09 | Des dossiers n'arrivent jamais en facturation |
 | **Présence : qui est connecté** *[F4]* | 🔴 décision + cadrage **RH/RGPD** | 13/09 | [`feadesc_utilisateurs_connectes_vector.md`](feadesc_utilisateurs_connectes_vector.md) |
 
+## Itération 13 — Le pays d'une étape à l'étranger 🆕 *[23/12]*
+
+📨 *Demandé par **Erp.Order** le 23/12/2026 (itération 15 d'Order, « Une commune de prise en charge ou de dépose
+à l'étranger », lot 3).*
+
+| | |
+|---|---|
+| **Nature** | Lecture d'un champ ajouté — additif, rien ne casse si on l'ignore |
+| **Effort** | Une heure : lire, afficher, confirmer |
+| **Bloqué par** | La publication d'Order qui le porte (fusionné dans `main` le 23/12, non publié) |
+
+**Pourquoi.** Depuis le 26/10, une commande peut prendre en charge ou déposer à l'étranger (Italie, Monaco) :
+saisie libre, sans commune du référentiel, distance calculée par TomTom (`featDesc_AdresseEtranger.md` d'Erp.Order,
+décisions D1/D2/D4 de l'utilisateur). La prod en porte **4 commandes, 5 missions** au 23/12 (Turin ↔ Marseille,
+Marignane → Turin, deux vers Monaco). Jusqu'ici, la ville sortait seule : « TURIN », sans dire l'Italie.
+
+**Ce qui change chez Order** : `GET /missions/{id}/full` porte `pickup.countryIso2` et `dropoff.countryIso2`
+(ISO 3166-1 alpha-2, majuscules), **`null` pour la France**, orientés comme la mission (le retour part de
+l'étranger).
+
+**Ce qui est demandé** : que Vector relaie le pays jusqu'à l'équipage (au moins à côté de la ville quand il n'est pas
+nul) et ne suppose plus qu'une étape sans code postal français est une erreur. **Bloque** la clôture de
+l'itération 15 d'Order. **Fini quand** : Vector confirme, dans ce plan, avoir lu le pays sur la mission de prod
+`05AB4FF9-375D-4D30-8B66-965651D048C0` (Turin → Marseille) après la publication d'Order.
+
+
 ## Dette
 
 Prochains identifiants : CQ-008 · DR-005 · AR-002
