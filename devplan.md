@@ -311,6 +311,33 @@ l'itération 15 d'Order. **Fini quand** : Vector confirme, dans ce plan, avoir l
 `05AB4FF9-375D-4D30-8B66-965651D048C0` (Turin → Marseille) après la publication d'Order.
 
 
+## Itération 14 — Admettre Erp.Billing sur la lecture des jalons 🆕 *[26/12]*
+
+📨 *Demandé par **Erp.Billing** le 26/12/2026 (sa décision D-73, « Les heures réalisées viennent de TripCertification »).*
+
+| | |
+|---|---|
+| **Nature** | Réglage (`Keycloak:AllowedAzp`), et une décision sur l'étendue de l'accès |
+| **Effort** | Quelques minutes, puis une publication |
+| **Bloqué par** | Identity : le compte de service `erp-billing-api` (« Compte de service `erp-billing-api` » de son plan), à créer d'abord dans le realm |
+
+**Pourquoi** : la majoration de nuit se juge sur les heures réelles de prise en charge et de dépose. Billing les lit chez
+TripCertification, mais une mission non certifiée n'en a pas : 355 missions sur 1 889 du 14 au 20/12. Vector est le repli,
+comme dans BillingGateway.
+
+**Ce qui est demandé** : ajouter `erp-billing-api` à `Keycloak:AllowedAzp`, à côté de `erp-billinggateway-api`, pour
+`POST api/missions/field-data`. Billing n'y lira que `Timeline` (`OnsiteAt`, `GoAt`, `TerminateAt`), par lots de 200 au plus,
+depuis son Worker et son API. Le contrat ne change pas.
+
+**À trancher par Vector** : `AllowedAzp` ouvre aussi à ce compte la signature, les documents et la carte mutuelle
+(`ServiceOrMobilePolicy`, `MutuelleCardReadPolicy`), dont Billing n'a pas besoin. Une politique propre à `field-data` lui
+suffirait.
+
+**Ce que cela bloque** : le repli de Billing pour les missions non certifiées, qui gardent d'ici là l'heure prévue d'Order.
+Rien d'autre.
+
+**Fait quand** `POST api/missions/field-data` répond 200 à un jeton de `erp-billing-api` en production.
+
 ## Dette
 
 Prochains identifiants : CQ-008 · DR-005 · AR-002
